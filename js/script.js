@@ -1,4 +1,5 @@
 let todos = [];
+let currentFilter = 'all'; // Tambahkan variabel untuk menyimpan filter aktif
 
 function addTodo() {
     const todoInput = document.getElementById('todoInput');
@@ -34,12 +35,26 @@ function addTodo() {
 function renderTodos() {
     const todosList = document.getElementById('todosList');
     
-    if (todos.length === 0) {
-        todosList.innerHTML = '<div class="empty-state">No tasks yet. Add one to get started!</div>';
+    // Filter todos berdasarkan status
+    let filteredTodos = todos;
+    if (currentFilter === 'completed') {
+        filteredTodos = todos.filter(todo => todo.completed);
+    } else if (currentFilter === 'pending') {
+        filteredTodos = todos.filter(todo => !todo.completed);
+    }
+    
+    if (filteredTodos.length === 0) {
+        let message = 'No tasks yet. Add one to get started!';
+        if (currentFilter === 'completed') {
+            message = 'No completed tasks yet!';
+        } else if (currentFilter === 'pending') {
+            message = 'No pending tasks!';
+        }
+        todosList.innerHTML = `<div class="empty-state">${message}</div>`;
         return;
     }
     
-    todosList.innerHTML = todos.map(todo => `
+    todosList.innerHTML = filteredTodos.map(todo => `
         <div class="todo-item">
             <div class="todo-task ${todo.completed ? 'completed' : ''}">${todo.task}</div>
             <div class="todo-date">${formatDate(todo.date)}</div>
@@ -87,8 +102,27 @@ function deleteAll() {
     }
 }
 
-function filterTodos(filter) {
-    alert('Filter feature: You can extend this to filter by All/Completed/Pending');
+function filterTodos() {
+    // Cycle through filters: all -> pending -> completed -> all
+    if (currentFilter === 'all') {
+        currentFilter = 'pending';
+    } else if (currentFilter === 'pending') {
+        currentFilter = 'completed';
+    } else {
+        currentFilter = 'all';
+    }
+    
+    // Update button text
+    const filterBtn = document.querySelector('.filter-btn');
+    if (currentFilter === 'all') {
+        filterBtn.innerHTML = '📋 ALL';
+    } else if (currentFilter === 'pending') {
+        filterBtn.innerHTML = '⏳ PENDING';
+    } else {
+        filterBtn.innerHTML = '✓ COMPLETED';
+    }
+    
+    renderTodos();
 }
 
 document.getElementById('todoInput').addEventListener('keypress', function(e) {
